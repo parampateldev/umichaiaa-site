@@ -84,6 +84,13 @@ module.exports = async function load() {
   } else {
     console.log("[content] no Sanity project configured, using seed content");
   }
+  // VP of Membership as a variable: the live officer name, shown as "Name (VP of Membership)".
+  // Use the token {{VP_MEMBERSHIP}} in any text field (contact page, home join box).
+  const vp = ((data.about && data.about.officers) || []).find((o) => /vp of membership/i.test(o.role || ""));
+  const vpText = vp && vp.name ? `${vp.name} (VP of Membership)` : "the VP of Membership";
+  const fill = (v) => (typeof v === "string" ? v.replace(/\{\{VP_MEMBERSHIP\}\}/g, vpText) : v);
+  if (data.contact) data.contact.bodyHtml = fill(data.contact.bodyHtml);
+  if (data.home) data.home.joinTextHtml = fill(data.home.joinTextHtml);
   data.build = { stamp: Date.now().toString(36), year: new Date().getFullYear() };
   cache = data;
   return data;

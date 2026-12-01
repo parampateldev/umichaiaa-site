@@ -36,7 +36,7 @@
     ],
     "joinHeading": "Interested in Joining?",
     "joinSubheading": "It's Easy and Totally Worth It",
-    "joinTextHtml": "<span>Fill out our <a href=\"https://docs.google.com/forms/d/e/1FAIpQLSfa_5D4kaTmVEhLU7UFPC18o-pJxhkR8mgB3iuPEk1P2Pc_bg/viewform\">membership form</a> to join, or email <strong>aiaa-officers@umich.edu</strong> (or the current VP of Membership by email or Slack) with any questions. We'll do our best to get you in the chapter as soon as we can.</span>",
+    "joinTextHtml": "<span>Fill out our <a href=\"https://docs.google.com/forms/d/e/1FAIpQLSfa_5D4kaTmVEhLU7UFPC18o-pJxhkR8mgB3iuPEk1P2Pc_bg/viewform\">membership form</a> to join, or email <strong>aiaa-officers@umich.edu</strong> (or {{VP_MEMBERSHIP}} by email or Slack) with any questions. We'll do our best to get you in the chapter as soon as we can.</span>",
     "followHeading": "Follow Us!",
     "followText": "Our community isn't just huddled in the Boeing Auditorium! Follow us on Facebook, Twitter, and Instagram for upcoming events, updates on our members' accomplishments, and much, much more!",
     "heroTagline": "Become part of Michigan's aerospace community",
@@ -102,7 +102,7 @@
   },
   "contact": {
     "heading": "Interested in joining? Have a suggestion?",
-    "bodyHtml": "<p>Joining is fast and simple! Fill out our <a href=\"https://docs.google.com/forms/d/e/1FAIpQLSfa_5D4kaTmVEhLU7UFPC18o-pJxhkR8mgB3iuPEk1P2Pc_bg/viewform\">membership form</a> and we'll get you set up.</p><p>Have questions or a suggestion? Reach out to <strong>aiaa-officers@umich.edu</strong>, or contact the current VP of Membership directly by email or on Slack.</p>",
+    "bodyHtml": "<p>Joining is fast and simple! Fill out our <a href=\"https://docs.google.com/forms/d/e/1FAIpQLSfa_5D4kaTmVEhLU7UFPC18o-pJxhkR8mgB3iuPEk1P2Pc_bg/viewform\">membership form</a> and we'll get you set up.</p><p>Have questions or a suggestion? Reach out to <strong>aiaa-officers@umich.edu</strong>, or contact {{VP_MEMBERSHIP}} directly by email or on Slack.</p>",
     "heroImage": "https://i.imgur.com/KTJJBml.jpg"
   },
   "events": {

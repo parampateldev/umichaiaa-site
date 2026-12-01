@@ -372,3 +372,6 @@ body.menu-open .sh-burger { color: #fff !important; }
 body.menu-open .sh-burger span { background: transparent !important; }
 body.menu-open #site-header .sh-burger { color: #fff !important; }
 body.menu-open #site-header .sh-burger span { background: transparent !important; }
+
+/* No rubber-band overscroll, so the navy page background never shows at the top or bottom */
+html, body { overscroll-behavior: none; }

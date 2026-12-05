@@ -98,3 +98,19 @@ dialog.modal h3{text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px
 dialog.modal p{margin:0 0 22px;white-space:pre-line;overflow-wrap:anywhere;max-height:45vh;overflow:auto}
 .modal-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
 .pill.solid-danger{background:#b42318;border-color:#b42318}.pill.solid-danger:hover{border-color:var(--maize)}
+
+/* squarer controls */
+.pill,.join,.gbtn,.range button,#logout{border-radius:6px}
+.login-logo{border-radius:10px}
+.login-card,dialog.modal{border-radius:10px}
+.card,details.item{border-radius:8px}
+input:not([type=file]),textarea,.photo,.thumb{border-radius:6px}
+.tag,.badge{border-radius:4px}
+.who b,.person b{border-radius:6px}
+.pct,.pct i{border-radius:2px}.plot i{border-radius:3px 3px 0 0}
+/* change log: week picker and tools */
+.pill:disabled{opacity:.35;cursor:default;border-color:var(--navy)}
+.weekbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.weekbar>div{display:flex;flex-direction:column;text-align:center;min-width:0}.weekbar strong{color:var(--navy);font-size:19px}.weekbar span{color:var(--muted);font-size:13px}
+.logtools{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin:0 0 22px}
+@media(max-width:600px){.weekbar{flex-wrap:wrap}.weekbar>div{order:-1;width:100%}.logtools{justify-content:stretch}.logtools .pill{flex:1 1 100%}}

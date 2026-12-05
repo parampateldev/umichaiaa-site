@@ -46,7 +46,7 @@
     });
   });
   $("#logout").addEventListener("click", function () {
-    (dirty ? ask("Unsaved changes", "Sign out without saving your changes?", "Sign out", true) : Promise.resolve(true)).then(function (yes) { if (yes) { dirty = false; auth.signOut(); } });
+    (dirty ? ask("Unsaved changes", "Sign out without saving your changes?", "Sign out", true) : Promise.resolve(true)).then(function (yes) { if (yes) { dirty = false; clearLogCache(); auth.signOut(); } });
   });
 
   function checkAccess() {
@@ -71,7 +71,7 @@
       owner = u.email.toLowerCase() === OWNER;
       $("#login").hidden = true; $("#app").hidden = false;
       $("#who").textContent = "Signed in as " + (claims.name ? claims.name + " (" + u.email + ")" : u.email) + (owner ? " \u00b7 Owner" : "");
-      open("stats");
+      open(savedTab());
     }).catch(function () { showLogin("Couldn't check your access. Try again."); });
   });
 
@@ -295,23 +295,58 @@
 
   // ---------- change log ----------
   function when(t) { return new Date(t).toLocaleString("en-US", { timeZone: "America/Detroit", month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }); }
-  function loadLog() {
-    var box = $("#log"); box.textContent = "Loading...";
-    Promise.all([A.readBase(), call(API + ":runQuery", { method: "POST", body: JSON.stringify({ structuredQuery: { from: [{ collectionId: "aiaa_history" }], orderBy: [{ field: { fieldPath: "at" }, direction: "DESCENDING" }], limit: 100 } }) }).then(ok)]).then(function (r) {
-      base = r[0]; var rows = r[1].filter(function (x) { return x.document; }).map(function (x) { return plain(x.document); });
+  // The full log is kept forever; it is shown one week (Sunday to Saturday, Ann Arbor time) at a time.
+  var weekOf = null;
+  function annArborDay(d) { return d.toLocaleDateString("en-CA", { timeZone: "America/Detroit" }); }
+  function addDays(day, n) { return new Date(Date.parse(day + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10); }
+  function sunday(date) { var day = annArborDay(date); return addDays(day, -new Date(day + "T12:00:00Z").getUTCDay()); }
+  // the moment that day begins in Ann Arbor (05:00 UTC in winter, 04:00 in summer)
+  function midnight(day) { var t = new Date(day + "T05:00:00Z"); if (+t.toLocaleString("en-US", { timeZone: "America/Detroit", hour: "numeric", hourCycle: "h23" }) !== 0) t = new Date(t - 36e5); return t.toISOString(); }
+  function query(filters, direction, limit) {
+    var q = { from: [{ collectionId: "aiaa_history" }], orderBy: [{ field: { fieldPath: "at" }, direction: direction }] };
+    var list = filters.map(function (f) { return { fieldFilter: { field: { fieldPath: "at" }, op: f[0], value: { timestampValue: f[1] } } }; });
+    if (list.length) q.where = list.length === 1 ? list[0] : { compositeFilter: { op: "AND", filters: list } };
+    if (limit) q.limit = limit;
+    return call(API + ":runQuery", { method: "POST", body: JSON.stringify({ structuredQuery: q }) }).then(ok).then(function (r) { return r.filter(function (x) { return x.document; }).map(function (x) { return plain(x.document); }); });
+  }
+  // Finished weeks never change (entries cannot be edited or deleted), so they are cached for this browser tab.
+  function weekEntries(start) {
+    var key = "aiaa_log_" + start, past = start < sunday(new Date());
+    if (past) try { var hit = sessionStorage.getItem(key); if (hit) return Promise.resolve(JSON.parse(hit)); } catch (e) {}
+    return query([["GREATER_THAN_OR_EQUAL", midnight(start)], ["LESS_THAN", midnight(addDays(start, 7))]], "DESCENDING").then(function (rows) {
+      if (past) try { sessionStorage.setItem(key, JSON.stringify(rows)); } catch (e) {}
+      return rows;
+    });
+  }
+  function clearLogCache() { try { Object.keys(sessionStorage).forEach(function (k) { if (k.indexOf("aiaa_log_") === 0) sessionStorage.removeItem(k); }); } catch (e) {} }
+  function loadLog(start) {
+    var box = $("#log"), now = sunday(new Date());
+    weekOf = typeof start === "string" ? start : now;
+    var week = weekOf; box.textContent = "Loading...";
+    Promise.all([A.readBase(), weekEntries(week),
+      query([["LESS_THAN", midnight(week)]], "DESCENDING", 1),
+      week < now ? query([["GREATER_THAN_OR_EQUAL", midnight(addDays(week, 7))]], "ASCENDING", 1) : Promise.resolve([])]).then(function (r) {
+      if (week !== weekOf) return;
+      base = r[0]; var rows = r[1], older = r[2][0], newer = r[3][0];
       box.textContent = "";
-      box.appendChild(el("p", { "class": "note center", text: "The newest 100 changes made on this page. Edits made in Sanity are not listed." }));
-      if (owner) box.appendChild(el("div", { "class": "center" }, [button("Reset whole site to original", function () { restore(function () { return {}; }, "Reset the whole site to its original content? You can bring edits back from the change log.", "Reset whole site", "Reset site"); }, "pill danger")]));
-      if (!rows.length) box.appendChild(el("p", { "class": "center", text: "No changes recorded yet." }));
-      rows.forEach(function (h) {
-        var access = h.where === "Admin access";
-        var who = el("div", { "class": "who" }, [el("b", { text: (h.name || h.email || "?").charAt(0).toUpperCase() }), el("div", {}, [el("strong", { text: h.name || "(no name)" }), el("span", { text: h.email })]), el("time", { text: when(h.at) })]);
-        var actions = access ? null : el("div", { "class": "row-actions" }, [
-          button("Undo this change", function () { restore(function (now) { var was = JSON.parse(h.before), is = JSON.parse(h.after); Object.keys(Object.assign({}, was, is)).forEach(function (s) { if (same(was[s], is[s])) return; var keys = Object.assign({}, was[s], is[s]); now[s] = now[s] || {}; Object.keys(keys).forEach(function (k) { if (same((was[s] || {})[k], (is[s] || {})[k])) return; if (was[s] && k in was[s]) now[s][k] = was[s][k]; else delete now[s][k]; }); }); return prune(now); }, "Undo this change? Later changes to other items are kept.", "Undo change", "Undo"); }),
-          button("Restore site to this version", function () { restore(function () { return JSON.parse(h.after); }, "Put the whole site back to how it was right after this change?", "Restore version", "Restore"); })]);
-        box.appendChild(el("article", { "class": "card entry" }, [who, el("p", { "class": "badge", text: h.where }), el("ul", {}, h.summary.split("\n").map(function (l) { return el("li", { text: l }); })), actions]));
-      });
+      var prev = button("\u2190 Older", function () { loadLog(sunday(new Date(older.at))); }), next = button("Newer \u2192", function () { loadLog(newer ? sunday(new Date(newer.at)) : now); });
+      prev.disabled = !older; next.disabled = week >= now;
+      var range = fmt(week, { month: "short", day: "numeric" }) + " to " + fmt(addDays(week, 6), { month: "short", day: "numeric", year: "numeric" });
+      box.appendChild(el("div", { "class": "weekbar" }, [prev, el("div", {}, [el("strong", { text: range }), el("span", { text: (week === now ? "This week \u00b7 " : "") + rows.length + (rows.length === 1 ? " change" : " changes") })]), next]));
+      var tools = [week !== now ? button("Back to this week", function () { loadLog(now); }) : null, owner ? button("Reset whole site to original", function () { restore(function () { return {}; }, "Reset the whole site to its original content? You can bring edits back from the change log.", "Reset whole site", "Reset site"); }, "pill danger") : null];
+      if (tools[0] || tools[1]) box.appendChild(el("div", { "class": "logtools" }, tools));
+      if (!rows.length) box.appendChild(el("div", { "class": "card center" }, [el("p", { text: week === now ? "No changes yet this week." + (older ? " Press Older to see earlier weeks." : "") : "No changes in this week." })]));
+      rows.forEach(function (h) { box.appendChild(entry(h)); });
+      box.appendChild(el("p", { "class": "note center", text: "Every change made on this page is kept. Edits made in Sanity are not listed." }));
     }).catch(function (e) { box.textContent = e.message || "Couldn't load the change log."; });
+  }
+  function entry(h) {
+    var access = h.where === "Admin access";
+    var who = el("div", { "class": "who" }, [el("b", { text: (h.name || h.email || "?").charAt(0).toUpperCase() }), el("div", {}, [el("strong", { text: h.name || "(no name)" }), el("span", { text: h.email })]), el("time", { text: when(h.at) })]);
+    var actions = access ? null : el("div", { "class": "row-actions" }, [
+      button("Undo this change", function () { restore(function (now) { var was = JSON.parse(h.before), is = JSON.parse(h.after); Object.keys(Object.assign({}, was, is)).forEach(function (s) { if (same(was[s], is[s])) return; var keys = Object.assign({}, was[s], is[s]); now[s] = now[s] || {}; Object.keys(keys).forEach(function (k) { if (same((was[s] || {})[k], (is[s] || {})[k])) return; if (was[s] && k in was[s]) now[s][k] = was[s][k]; else delete now[s][k]; }); }); return prune(now); }, "Undo this change? Later changes to other items are kept.", "Undo change", "Undo"); }),
+      button("Restore site to this version", function () { restore(function () { return JSON.parse(h.after); }, "Put the whole site back to how it was right after this change?", "Restore version", "Restore"); })]);
+    return el("article", { "class": "card entry" }, [who, el("p", { "class": "badge", text: h.where }), el("ul", {}, h.summary.split("\n").map(function (l) { return el("li", { text: l }); })), actions]);
   }
   function restore(make, question, title, yesText) {
     ask(title || "Confirm change", question, yesText || "Confirm", true).then(function (yes) {
@@ -319,7 +354,7 @@
       return A.readRaw().then(function (raw) {
         var before = JSON.parse(raw), next = make(copy(before)), d = describe(before, next);
         if (!d.summary) return tell("Nothing to change", "The site already matches that version.");
-        return saveSite(raw, next, d.where, "Rollback\n" + d.summary).then(loadLog);
+        return saveSite(raw, next, d.where, "Rollback\n" + d.summary).then(function () { loadLog(); });
       });
     }).catch(function (e) { tell("That didn't work", e.message); });
   }
@@ -429,8 +464,12 @@
     [].forEach.call($("#range").children, function (x) { x.classList.toggle("on", x === b); }); if (docs) renderStats(); });
 
   // ---------- tabs ----------
+  // The open tab is kept in the address (/admin/#log), so a refresh stays where you were.
+  function savedTab() { var h = location.hash.slice(1); return TABS.hasOwnProperty(h) || h === "log" || h === "access" ? h : "stats"; }
   function open(name) {
     tab = name; dirty = false; say("");
+    history.replaceState(null, "", name === "stats" ? location.pathname : "#" + name);
+    var current = $('#tabs button[data-tab="' + name + '"]'); if (current) $("#tabs").scrollLeft = current.offsetLeft - $("#tabs").offsetLeft - 16;
     [].forEach.call($("#tabs").children, function (b) { b.classList.toggle("on", b.dataset.tab === name); });
     $("#tab-stats").hidden = name !== "stats"; $("#tab-log").hidden = name !== "log"; $("#tab-access").hidden = name !== "access"; $("#editor").hidden = !TABS[name];
     if (name === "stats") return loadStats();
@@ -439,6 +478,11 @@
     $("#ed-title").textContent = TABS[name].title; $("#view").href = TABS[name].view; $("#form").textContent = "Loading..."; $("#save").disabled = true;
     fresh().then(function () { if (tab !== name) return; build(); $("#save").disabled = false; }).catch(function () { $("#form").textContent = ""; say("Couldn't load the content. Check your connection and try again.", true); });
   }
+  window.addEventListener("hashchange", function () {
+    if (!user || $("#app").hidden || savedTab() === tab) return;
+    if (dirty) { history.replaceState(null, "", "#" + tab); return; }
+    open(savedTab());
+  });
   $("#tabs").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b || b.dataset.tab === tab) return;
     if (!dirty) return open(b.dataset.tab);

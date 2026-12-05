@@ -321,7 +321,6 @@
           el("em", { "class": p.role === "Owner" ? "tag owner" : "tag", text: p.role }),
           owner && p.role !== "Owner" ? button("Remove", function () { if (window.confirm("Remove access for " + p.id + "?")) setAccess(p.id, false).catch(function (er) { window.alert(er.message); }); }, "pill danger") : null]);
       }))));
-      box.appendChild(el("div", { "class": "card" }, [el("h3", { text: "What each role can do" }), el("ul", {}, [el("li", { text: "Admins: see visitor numbers, edit the website, read the change log and roll changes back." }), el("li", { text: "Owner: everything admins can, plus add and remove admins and reset the whole site." })])]));
     }).catch(function (e) { box.textContent = e.message || "Couldn't load the list."; });
   }
   function setAccess(email, active) {

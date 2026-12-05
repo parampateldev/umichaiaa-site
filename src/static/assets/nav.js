@@ -40,7 +40,8 @@
   document.querySelector(".g-next").addEventListener("click", function () { go(1); });
 
   // Lightbox: click a photo to see it large; X, Esc, or the backdrop closes it; arrows / keys step through.
-  var imgs = Array.prototype.slice.call(t.querySelectorAll("img")), cur = 0;
+  var imgs = [], cur = 0;
+  function list() { imgs = Array.prototype.slice.call(t.querySelectorAll("img")); }
   var lb = document.createElement("div");
   lb.className = "lb"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-modal", "true"); lb.setAttribute("aria-label", "Photo viewer");
   lb.innerHTML = '<button type="button" class="lb-x" aria-label="Close photo">&times;</button><button type="button" class="lb-prev" aria-label="Previous photo">&#8249;</button><img alt=""><button type="button" class="lb-next" aria-label="Next photo">&#8250;</button>';
@@ -49,7 +50,7 @@
   function show(i) { cur = (i + imgs.length) % imgs.length; big.src = imgs[cur].src; big.alt = imgs[cur].alt; }
   function open(i) { show(i); lb.classList.add("open"); document.body.style.overflow = "hidden"; lb.querySelector(".lb-x").focus(); }
   function close() { lb.classList.remove("open"); document.body.style.overflow = ""; }
-  imgs.forEach(function (im, i) { im.addEventListener("click", function () { open(i); }); });
+  t.addEventListener("click", function (e) { if (e.target.tagName !== "IMG") return; list(); open(imgs.indexOf(e.target)); });
   lb.querySelector(".lb-x").addEventListener("click", close);
   lb.querySelector(".lb-prev").addEventListener("click", function (e) { e.stopPropagation(); show(cur - 1); });
   lb.querySelector(".lb-next").addEventListener("click", function (e) { e.stopPropagation(); show(cur + 1); });

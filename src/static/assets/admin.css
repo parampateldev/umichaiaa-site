@@ -12,9 +12,9 @@ img{max-width:100%}
 .login-card h1::after{content:"";position:absolute;left:0;right:0;bottom:-9px;border-bottom:1px solid var(--line)}
 .gbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;color:#1f1f1f;border:2px solid var(--navy);border-radius:999px;padding:12px 18px;font-weight:700;cursor:pointer}
 .gbtn:hover{border-color:var(--maize);box-shadow:0 0 16px #ffcb0588}
-.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:24px;padding:14px 32px;background:#fff;box-shadow:0 2px 14px #00274c1a}
+.top{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:12px 32px 6px;background:#fff;box-shadow:0 2px 14px #00274c1a}
 .logo{line-height:0}.logo img{height:40px}
-#tabs{margin-left:auto;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+#tabs{order:3;width:100%;display:flex;justify-content:safe center;gap:4px;overflow-x:auto;scrollbar-width:none}
 #tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 12px;cursor:pointer;color:var(--navy);font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
 #tabs button.on,#tabs button:hover{border-bottom-color:var(--maize)}
 .pill{display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--navy);border-radius:999px;background:var(--navy);color:#fff;padding:9px 20px;font-weight:800;font-size:14px;text-decoration:none;cursor:pointer;white-space:nowrap}
@@ -26,7 +26,7 @@ img{max-width:100%}
 .join:disabled{opacity:.5;cursor:default}
 .banner{height:230px;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;background:linear-gradient(#00274c99,#00274ccc),url(/assets/photos/b_subteams.jpg) center 62%/cover}
 .banner h1{margin:0;text-transform:uppercase;letter-spacing:.06em;font-weight:900;font-size:clamp(26px,5vw,42px)}.banner p{margin:6px 16px 0;overflow-wrap:anywhere}
-main{max-width:980px;margin:0 auto;padding:44px 20px 60px}
+main{max-width:1060px;margin:0 auto;padding:44px 20px 60px}
 .heading{text-align:center;border-bottom:1px solid var(--line);position:relative;margin-bottom:40px}
 .heading::after{content:"";position:absolute;left:0;right:0;bottom:-9px;border-bottom:1px solid var(--line)}
 .heading h2{margin:0 0 14px;color:var(--navy);text-transform:uppercase;letter-spacing:.04em;font-weight:900;font-size:30px}
@@ -58,5 +58,37 @@ details.officer .fields,.row-actions{padding:0 22px 20px}.row-actions{display:fl
 .savebar .msg{margin-right:auto}
 .msg{min-height:20px;font-size:14px;font-weight:700;margin-top:10px}.err{color:#b42318}.ok{color:#1a7a3c}
 footer{background:var(--navy);color:#fff;text-align:center;padding:28px 16px;font-weight:700;font-size:14px}
-@media(max-width:860px){.top{flex-wrap:wrap;padding:12px 16px;gap:8px}#logout{margin-left:auto}#tabs{order:3;width:100%;margin:0}.four{grid-template-columns:1fr 1fr}.two,.fields{grid-template-columns:1fr}.banner{height:180px}.savebar .msg{width:100%}}
+@media(max-width:860px){.top{padding:10px 16px 4px}.four,.three{grid-template-columns:1fr 1fr}.two,.fields{grid-template-columns:1fr}.banner{height:180px}.savebar .msg{width:100%}}
 @media(max-width:600px){.savebar{background:#fff;flex-wrap:wrap;gap:6px;padding:10px 0}.savebar .pill{padding:8px 12px;font-size:12px}.savebar .join{padding:9px 14px;font-size:12px;letter-spacing:.03em}.savebar .msg{min-height:0;margin:0}}
+
+.three{grid-template-columns:repeat(3,1fr)}
+.grid>*{min-width:0}
+.stat{display:flex;flex-direction:column;gap:4px}.stat span{font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:12px}
+.stat b{font-size:38px;font-variant-numeric:tabular-nums}.stat.small b{font-size:26px}
+.stat em{font-style:normal;font-size:12px;color:var(--muted)}.stat em.up{color:#1a7a3c;font-weight:700}.stat em.down{color:#b42318;font-weight:700}
+.cols{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.col{flex:1 0 34px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.cols.many .col{flex:1 0 40px}
+.plot{height:190px;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-bottom:2px solid #dfe4ea}
+.plot span{font-size:12px;font-weight:800;color:var(--navy);margin-bottom:4px}
+.plot i{display:block;width:100%;max-width:56px;background:var(--navy);border-radius:6px 6px 0 0}
+.col:hover .plot i{background:var(--maize)}
+.col strong{font-size:12px;color:var(--navy);margin-top:8px}.col small{font-size:11px;white-space:nowrap}
+.hbar{margin-bottom:12px}.hbar>div:first-child{display:flex;justify-content:space-between;gap:12px;font-size:14px;margin-bottom:5px}.pct i{background:linear-gradient(90deg,#00274c,#1d5a9e)}
+.center{text-align:center}
+.banner-photo{width:min(100%,360px);height:130px}
+.thumb{width:54px;height:38px;object-fit:cover;border-radius:6px;align-self:center}
+details.item{border:1px solid #e4e8ee;border-radius:12px;margin-bottom:6px;min-width:0}
+details.item summary{cursor:pointer;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+details.item .fields,details.item .row-actions{padding:6px 16px 16px}
+.field>.pill{align-self:flex-start}
+.who,.person{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.who b,.person b{width:40px;height:40px;border-radius:50%;background:var(--navy);color:var(--maize);display:grid;place-items:center;flex:none}
+.who div,.person div{display:flex;flex-direction:column;min-width:0;flex:1 1 180px}.who span,.person span{color:var(--muted);font-size:13px;overflow-wrap:anywhere}.who strong,.person strong{overflow-wrap:anywhere}
+.who time{color:var(--muted);font-size:13px}
+.person{padding:12px 0;border-top:1px solid #eceff3}
+.tag{font-style:normal;font-size:12px;font-weight:800;border-radius:999px;padding:3px 12px;background:#eef2f7;color:var(--navy)}.tag.owner{background:var(--maize)}
+.badge{display:inline-block;margin:14px 0 0;font-size:12px;font-weight:800;background:#fff4c2;border:1px solid #f3dc7a;border-radius:999px;padding:3px 12px;color:#6b4e00}
+.entry ul{margin:10px 0 14px;padding-left:20px;overflow-wrap:anywhere}.entry .row-actions{padding:0}
+.addrow{display:flex;gap:10px;flex-wrap:wrap}.addrow input{flex:1 1 220px;width:auto}
+@media(max-width:860px){.three{grid-template-columns:1fr}}

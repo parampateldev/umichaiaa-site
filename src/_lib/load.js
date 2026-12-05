@@ -13,9 +13,11 @@ function toMarkup(html) {
     .replace(/<a [^>]*href="([^"]*)"[^>]*>(.*?)<\/a>/gs, "[$2]($1)")
     .replace(/<\/?(strong|b)>/g, "**")
     .replace(/<br\s*\/?>/g, "\n")
-    .replace(/<\/p>/g, "\n\n")
+    .replace(/<\/(p|h4)>/g, "\n\n")
+    .replace(/\]\((?!https:|mailto:|\/)/g, "](/")
     .replace(/<[^>]+>/g, "")
     .replace(/&(amp|lt|gt|quot|#x27|#39|nbsp);/g, (m) => ent[m])
+    .replace(/[ \t]*\n[ \t]*/g, "\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
 }
@@ -122,18 +124,28 @@ module.exports = async function load() {
   }
   const pick = (o, keys) => keys.reduce((r, k) => ((r[k] = (o && o[k]) || ""), r), {});
   const about = data.about || {};
+  const home = data.home || {};
   data.editable = {
-    site: pick(data.site, ["email", "joinLink"]),
-    home: { ...pick(data.home, ["heroTagline", "joinHeading", "joinSubheading"]), joinText: toMarkup(rawJoin) },
+    site: pick(data.site, ["email", "joinLink", "facebookUrl", "xUrl", "instagramUrl", "footerName", "footerLegal"]),
+    home: {
+      ...pick(home, ["heroImage", "heroTagline", "joinLabel", "aboutHeading", "memberHeading", "memberIntro", "joinHeading", "joinSubheading", "followHeading", "followText"]),
+      aboutIntro: toMarkup(home.aboutIntroHtml),
+      memberCards: (home.memberCards || []).map((c) => pick(c, ["image", "imageAlt", "title", "subtitle", "body"])),
+      joinText: toMarkup(rawJoin),
+    },
     about: {
+      ...pick(about, ["heroImage", "officersHeading", "spotlightHeading", "spotlightName", "spotlightDate"]),
+      intro: toMarkup(about.introHtml),
       officers: (about.officers || []).map((o) => pick(o, ["photo", "name", "role", "email", "year", "major", "minor", "bio"])),
-      ...pick(about, ["spotlightName", "spotlightDate"]),
       spotlightText: [].concat(about.spotlightText || []).join("\n"),
       spotlightPhoto: "",
     },
-    contact: { heading: (data.contact && data.contact.heading) || "", body: toMarkup(rawContact) },
-    events: pick(data.events, ["socialHeading", "calendarHeading", "calendarEmail", "sheetUrl"]),
-    committees: data.subteams.teams.reduce((r, t) => ((r[t.id] = pick(t, ["name", "body", "officerRole", "chair", "email"])), r), {}),
+    contact: { ...pick(data.contact, ["heroImage", "heading"]), body: toMarkup(rawContact) },
+    events: pick(data.events, ["heroImage", "socialHeading", "calendarHeading", "calendarEmail", "sheetUrl"]),
+    committeesPage: pick(data.subteams, ["heading", "intro", "banner"]),
+    committees: data.subteams.teams.reduce((r, t) => ((r[t.id] = pick(t, ["name", "short", "body", "banner", "photo", "photoAlt", "officerRole", "chair", "email"])), r), {}),
+    history: JSON.parse(JSON.stringify(require("./history.json"))),
+    gallery: JSON.parse(JSON.stringify(require("./gallery.json"))),
   };
   data.build = { stamp: Date.now().toString(36), year: new Date().getFullYear() };
   cache = data;

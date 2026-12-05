@@ -7,7 +7,7 @@ css: /assets-contact/contact.css
 bodyClass: homepage subpage
 navCurrent: about
 eleventyComputed:
-  heroImageUrl: "/assets/photos/b_subteams.jpg"
+  heroImageUrl: "{{ editable.history.heroImage }}"
 ---
 <div id="main-wrapper">
 <div class="wrapper style2">
@@ -15,7 +15,7 @@ eleventyComputed:
 <div class="container">
 <div id="content">
 <article>
-<header class="major"><h2>Our History</h2></header>
+<header class="major"><h2>{{ editable.history.heading }}</h2></header>
 <div class="timeline" aria-hidden="true">
 <span class="tl-dot"></span><span class="tl-dot"></span><span class="tl-dot"></span><span class="tl-dot"></span><span class="tl-dot"></span>
 </div>

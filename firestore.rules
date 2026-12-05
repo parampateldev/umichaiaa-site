@@ -1,34 +1,84 @@
 rules_version = '2';
-// Michigan AIAA site telemetry. Anyone's browser may add +1 style counters for the whitelisted metrics below
-// (no personal data, no cookies). Only signed-in, email-verified admins may read the totals.
+// Michigan AIAA website. Visitors may add to anonymous counters and read the public site text.
+// Admins (allow-listed, email verified) edit content; every content change must be written together with a log entry.
+// Only the owner manages the admin list.
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
+    function me() { return request.auth.token.email.lower(); }
+    function isOwner() { return signedIn() && me() == 'parampat@umich.edu'; }
+    function myDoc() { return /databases/$(database)/documents/aiaa_admins/$(me()); }
     function isAdmin() {
-      return request.auth != null
-        && request.auth.token.email_verified == true
-        && request.auth.token.email in ['theparampatel@gmail.com', 'parampat@umich.edu'];
+      return signedIn() && (isOwner() || (exists(myDoc()) && get(myDoc()).data.active == true));
     }
+
     function metrics() {
       return ['pv_home', 'pv_events', 'pv_officers', 'pv_contact', 'pv_subteams', 'pv_history',
               'pv_subteams_pdc', 'pv_subteams_outreach', 'pv_subteams_policy', 'pv_subteams_social',
               'pv_committees', 'pv_committees_pdc', 'pv_committees_outreach', 'pv_committees_policy', 'pv_committees_social',
-              'dev_mobile', 'dev_desktop', 'click_join', 'click_gallery', 'visits'];
+              'dev_mobile', 'dev_desktop', 'visits', 'click_join', 'click_gallery',
+              'click_email', 'click_instagram', 'click_facebook', 'click_x',
+              'src_direct', 'src_search', 'src_instagram', 'src_facebook', 'src_linkedin', 'src_umich', 'src_other',
+              't_morning', 't_afternoon', 't_evening', 't_night'];
     }
     match /aiaa_stats/{day} {
       allow read: if isAdmin();
       allow create: if day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
         && request.resource.data.keys().hasOnly(metrics())
-        && request.resource.data.keys().size() <= 4;
+        && request.resource.data.keys().size() <= 6;
       allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(metrics())
-        && request.resource.data.diff(resource.data).affectedKeys().size() <= 4;
+        && request.resource.data.diff(resource.data).affectedKeys().size() <= 6;
       allow delete: if false;
     }
-    // Website text and photos edited from /admin. Anyone can read (it is the public site); only admins write.
-    match /aiaa_content/{doc} {
-      allow read: if true;
-      allow create, update: if isAdmin() && request.resource.data.keys().hasOnly(['json', 'data', 'updatedAt']);
-      allow delete: if isAdmin();
+
+    match /aiaa_admins/{who} {
+      allow get: if signedIn() && (who == me() || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isOwner() && who == who.lower() && who != 'parampat@umich.edu'
+        && request.resource.data.keys().hasOnly(['active', 'addedBy', 'addedAt', 'name', 'lastSeen'])
+        && request.resource.data.active is bool;
+      allow update: if isAdmin() && who == me()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'lastSeen']);
+      allow delete: if false;
     }
+
+    // Change log: append only. The name and email are checked against the signed-in Google account.
+    match /aiaa_history/{id} {
+      allow read: if isAdmin();
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly(['at', 'email', 'name', 'where', 'summary', 'before', 'after'])
+        && request.resource.data.keys().hasAll(['at', 'email', 'name', 'where', 'summary', 'before', 'after'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.name == request.auth.token.get('name', '')
+        && request.resource.data.at == request.time
+        && request.resource.data.summary is string && request.resource.data.summary.size() < 6000;
+      allow update, delete: if false;
+    }
+
+    match /aiaa_content/{doc} {
+      function validSite() {
+        return doc == 'site' && request.resource.data.keys().hasOnly(['json', 'rev', 'updatedAt'])
+          && request.resource.data.json is string && request.resource.data.rev is string;
+      }
+      function logged(previous) {
+        let entry = /databases/$(database)/documents/aiaa_history/$(request.resource.data.rev);
+        return !exists(entry) && existsAfter(entry)
+          && getAfter(entry).data.before == previous
+          && getAfter(entry).data.after == request.resource.data.json
+          && getAfter(entry).data.email == request.auth.token.email;
+      }
+      function validPhoto() {
+        return doc.matches('img_[a-z0-9]+') && request.resource.data.keys().hasOnly(['data'])
+          && request.resource.data.data is string && request.resource.data.data.size() < 1000000
+          && request.resource.data.data[0:23] == 'data:image/jpeg;base64,';
+      }
+      allow read: if true;
+      // photos are never overwritten, so older versions can always be restored
+      allow create: if isAdmin() && (validPhoto() || (validSite() && logged('{}')));
+      allow update: if isAdmin() && validSite() && logged(resource.data.json);
+      allow delete: if false;
+    }
+
     match /{document=**} { allow read, write: if false; }
   }
 }

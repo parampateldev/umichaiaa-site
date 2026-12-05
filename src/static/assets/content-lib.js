@@ -4,13 +4,14 @@ window.AIAA = (function () {
   var DOCS = "https://firestore.googleapis.com/v1/projects/" + PROJECT + "/databases/(default)/documents/aiaa_content/";
 
   // Edited content: only the fields an admin changed. {} when nothing has been edited.
-  function readEdits() {
+  function readRaw() {
     return fetch(DOCS + "site?key=" + KEY, { cache: "no-store" }).then(function (r) {
-      if (r.status === 404) return {};
+      if (r.status === 404) return "{}";
       if (!r.ok) throw new Error("content unavailable");
-      return r.json().then(function (d) { return JSON.parse(d.fields.json.stringValue || "{}"); });
+      return r.json().then(function (d) { return d.fields.json.stringValue || "{}"; });
     });
   }
+  function readEdits() { return readRaw().then(JSON.parse); }
   function readBase() { return fetch("/content.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw new Error("base unavailable"); return r.json(); }); }
 
   function merge(base, edits) {
@@ -59,14 +60,17 @@ window.AIAA = (function () {
   }
 
   var photos = {};
-  // Photos uploaded in /admin are stored as "fsimg:<id>".
-  function setPhoto(img, ref) {
-    if (!ref) return;
-    if (ref.indexOf("fsimg:") !== 0) { if (safeUrl(ref)) img.src = ref; return; }
-    var id = ref.slice(6); if (!/^img_[a-z0-9]+$/.test(id)) return;
-    photos[id] = photos[id] || fetch(DOCS + id + "?key=" + KEY).then(function (r) { return r.json(); }).then(function (d) { return d.fields.data.stringValue; });
-    photos[id].then(function (data) { if (/^data:image\/jpeg;base64,/.test(data)) img.src = data; }).catch(function () {});
+  // Photos uploaded in /admin are stored as "fsimg:<id>". Resolves to a usable address.
+  function resolve(ref) {
+    if (!ref) return Promise.reject(new Error("no photo"));
+    if (ref.indexOf("fsimg:") !== 0) return safeUrl(ref) ? Promise.resolve(ref) : Promise.reject(new Error("bad address"));
+    var id = ref.slice(6); if (!/^img_[a-z0-9]+$/.test(id)) return Promise.reject(new Error("bad id"));
+    photos[id] = photos[id] || fetch(DOCS + id + "?key=" + KEY).then(function (r) { return r.json(); }).then(function (d) {
+      var data = d.fields.data.stringValue; if (!/^data:image\/jpeg;base64,/.test(data)) throw new Error("bad photo"); return data;
+    });
+    return photos[id];
   }
+  function setPhoto(img, ref) { resolve(ref).then(function (u) { img.src = u; }).catch(function () {}); }
 
-  return { PROJECT: PROJECT, KEY: KEY, DOCS: DOCS, readEdits: readEdits, readBase: readBase, merge: merge, vpText: vpText, contactFor: contactFor, el: el, safeUrl: safeUrl, paragraphs: paragraphs, setPhoto: setPhoto };
+  return { PROJECT: PROJECT, KEY: KEY, DOCS: DOCS, readEdits: readEdits, readRaw: readRaw, resolve: resolve, readBase: readBase, merge: merge, vpText: vpText, contactFor: contactFor, el: el, safeUrl: safeUrl, paragraphs: paragraphs, setPhoto: setPhoto };
 })();

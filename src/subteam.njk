@@ -5,7 +5,7 @@ pagination:
   size: 1
   alias: team
 permalink: "/subteams/{{ team.id }}.html"
-title: "Michigan AIAA: Subteams"
+title: "Michigan AIAA: Committees"
 pageKey: subteams
 css: /assets-contact/contact.css
 bodyClass: homepage subpage
@@ -23,6 +23,6 @@ eleventyComputed:
 <header class="major"><h2>{{ team.name }}</h2></header>
 <img class="team-photo" src="{{ team.photo }}" alt="{{ team.photoAlt }}">
 <p class="team-lead">{{ team.body }}</p>
-<p class="team-cta"><a class="join-btn" href="{{ site.joinLink }}" target="_blank" rel="noopener">Join AIAA <span aria-hidden="true">&rarr;</span></a></p>
+<p class="team-contact">If you have any questions or want to get involved, please reach out to <a href="mailto:{{ team.email }}">{{ team.email }}</a>.</p>
 </article>
 </div></div></div></div></div>

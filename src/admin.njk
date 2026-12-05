@@ -8,199 +8,72 @@ eleventyExcludeFromCollections: true
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Michigan AIAA Admin</title>
+<title>Michigan AIAA: Admin</title>
 <link rel="icon" href="/favicon.ico?v=3" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=3">
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap">
-<style>
-:root{--navy:#00274c;--maize:#ffcb05;--ink:#17212b;--muted:#5d6b7a;--line:#dfe4ea;--paper:#f4f6f9;--card:#fff}
-@media (prefers-color-scheme:dark){:root{--ink:#e8edf3;--muted:#9fb0c1;--line:#26405c;--paper:#0a1a2d;--card:#10253d}}
-*{box-sizing:border-box}
-body{margin:0;font-family:"Satoshi",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--paper)}
-button,input{font:inherit}
-[hidden]{display:none!important}
-.login{min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(160deg,#00274c,#0a3a6e)}
-.login-card{width:min(400px,100%);background:#fff;color:#17212b;border-radius:16px;padding:34px;box-shadow:0 20px 60px #0006}
-.login-card img{height:44px;display:block;margin:0 0 18px}
-.login-card h1{margin:0 0 4px;color:var(--navy);font-size:24px}
-.login-card p{margin:0 0 20px;color:#5d6b7a}
-label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
-input{width:100%;border:1px solid #cfd7e0;border-radius:8px;padding:11px 12px;background:#fff;color:#17212b}
-input:focus{outline:3px solid #ffcb0566;border-color:var(--navy)}
-.btn{border:0;border-radius:999px;padding:11px 22px;font-weight:800;cursor:pointer;background:var(--navy);color:#fff}
-.btn.maize{background:var(--maize);color:var(--navy)}
-.btn.ghost{background:transparent;color:inherit;border:1px solid var(--line)}
-.login-card .btn{width:100%;margin-top:20px}
-.gbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;color:#1f1f1f;border:1px solid #cfd7e0;border-radius:999px;padding:12px 18px;font-weight:700;cursor:pointer;box-shadow:0 1px 2px #0002}.gbtn:hover{background:#f6f8fb}
-.link{background:none;border:0;color:var(--navy);text-decoration:underline;cursor:pointer;padding:0;font-weight:600}
-.msg{min-height:20px;margin-top:12px;font-size:14px}
-.err{color:#b42318}.ok{color:#1a7a3c}
-header.bar{background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:14px 28px;gap:12px;flex-wrap:wrap}
-header.bar strong{font-size:18px;letter-spacing:.02em}
-header.bar span{opacity:.8;font-size:14px;margin-right:12px}
-main{max-width:1060px;margin:0 auto;padding:26px 20px 70px}
-h2{color:var(--navy);margin:0 0 12px;font-size:20px}
-@media (prefers-color-scheme:dark){h2{color:var(--maize)}}
-.grid{display:grid;gap:16px}
-.two{grid-template-columns:1fr 1fr}.four{grid-template-columns:repeat(4,1fr)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
-.stat b{display:block;font-size:34px;color:var(--navy);line-height:1.1}
-@media (prefers-color-scheme:dark){.stat b{color:var(--maize)}}
-.stat span{color:var(--muted);font-size:14px}
-.steps{margin:0;padding-left:20px;line-height:1.8}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-.actions a{text-decoration:none;display:inline-block}
-.range{display:flex;gap:6px;margin:0 0 14px}
-.range button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer;font-weight:700}
-.range button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-svg.chart{width:100%;height:190px;display:block}
-.bars rect{fill:var(--navy)}
-@media (prefers-color-scheme:dark){.bars rect{fill:var(--maize)}}
-.axis{fill:var(--muted);font-size:11px}
-table{width:100%;border-collapse:collapse}
-td,th{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);font-size:15px}
-td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-.pct{height:8px;border-radius:8px;background:var(--line);overflow:hidden}.pct i{display:block;height:100%;background:var(--maize)}
-.note{color:var(--muted);font-size:13px;margin-top:10px}
-section.block{margin-top:24px}
-@media(max-width:820px){.four{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}
-</style>
+<link rel="stylesheet" href="/assets/admin.css?v={{ build.stamp }}">
 </head>
 <body>
 <section id="login" class="login">
+<a class="login-logo" href="/"><img src="/assets/logo-darkblue.png" alt="AIAA Michigan"></a>
 <div class="login-card">
-<img src="/assets/logo-darkblue.png" alt="AIAA Michigan">
-<h1>Admin sign in</h1>
-<p>Website administration for the Michigan AIAA student branch.</p>
+<h1>Admin</h1>
+<p>Edit the Michigan AIAA website and see visitor numbers.</p>
 <button id="google" class="gbtn" type="button"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-2.9-.8-4.7s.3-3.3.8-4.7l-7.9-6.1C.9 16.4 0 20.1 0 24s.9 7.6 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Sign in with Google</button>
 <div id="login-msg" class="msg" role="alert"></div>
-<p class="note" style="margin:14px 0 0">Only approved club accounts can sign in.</p>
+<p class="note">Only approved club accounts can sign in.</p>
 </div>
 </section>
 
 <div id="app" hidden>
-<header class="bar"><strong>Michigan AIAA Admin</strong><div><span id="who"></span><button id="logout" class="btn maize" type="button">Sign out</button></div></header>
+<header class="top">
+<a class="logo" href="/"><img src="/assets/logo-darkblue.png" alt="AIAA Michigan"></a>
+<nav id="tabs">
+<button type="button" data-tab="stats" class="on">Visitors</button>
+<button type="button" data-tab="home">Home</button>
+<button type="button" data-tab="committees">Committees</button>
+<button type="button" data-tab="about">About Us</button>
+<button type="button" data-tab="events">Events</button>
+<button type="button" data-tab="contact">Contact</button>
+</nav>
+<button id="logout" class="pill" type="button">Sign out</button>
+</header>
+<div class="banner"><div><h1>Website admin</h1><p id="who"></p></div></div>
 <main>
-<section>
-<h2>Update the website</h2>
-<div class="card">
-<ol class="steps">
-<li>Press <b>Open the editor</b> and sign in (it opens in a new tab).</li>
-<li>Pick the page, change the words or photos, then press <b>Publish</b>.</li>
-<li>Press <b>Make changes live</b>. The site updates in about a minute.</li>
-</ol>
-<div class="actions">
-<a class="btn maize" href="https://umichaiaa.sanity.studio/" target="_blank" rel="noopener">Open the editor</a>
-<a class="btn" href="https://github.com/parampateldev/umichaiaa-site/actions/workflows/deploy.yml" target="_blank" rel="noopener">Make changes live</a>
-<a class="btn ghost" href="/" target="_blank" rel="noopener">View the site</a>
-</div>
-<p class="note">On the GitHub page, press <b>Run workflow</b>, then <b>Run workflow</b> again. Only people the club has added to the site's GitHub project can do this step.</p>
-</div>
-</section>
-
-<section class="block">
-<h2>Visitors</h2>
+<section id="tab-stats">
+<div class="heading"><h2>Visitors</h2></div>
 <div class="range" id="range"><button data-d="7" class="on">7 days</button><button data-d="30">30 days</button><button data-d="90">90 days</button></div>
 <div class="grid four">
-<div class="card stat"><b id="s-views">–</b><span>Page views</span></div>
-<div class="card stat"><b id="s-visits">–</b><span>Visits</span></div>
-<div class="card stat"><b id="s-join">–</b><span>Join button clicks</span></div>
-<div class="card stat"><b id="s-gal">–</b><span>Gallery photos opened</span></div>
+<div class="card stat"><b id="s-views">0</b><span>Page views</span></div>
+<div class="card stat"><b id="s-visits">0</b><span>Visits</span></div>
+<div class="card stat"><b id="s-join">0</b><span>Join button clicks</span></div>
+<div class="card stat"><b id="s-gal">0</b><span>Gallery photos opened</span></div>
 </div>
-<div class="card" style="margin-top:16px"><h2>Page views per day</h2><svg id="chart" class="chart" role="img" aria-label="Page views per day"></svg></div>
-<div class="grid two" style="margin-top:16px">
-<div class="card"><h2>Most visited pages</h2><table id="pages"></table></div>
-<div class="card"><h2>Phone vs. computer</h2><table id="devices"></table></div>
+<div class="card"><h3>Page views per day</h3><svg id="chart" class="chart" role="img" aria-label="Page views per day"></svg></div>
+<div class="grid two">
+<div class="card"><h3>Most visited pages</h3><table id="pages"></table></div>
+<div class="card"><h3>Phone vs. computer</h3><table id="devices"></table></div>
 </div>
-<p class="note" id="stat-note">Stats are anonymous daily counts. No cookies, names or IP addresses are stored. A "visit" is one browser session; a page view counts once per page per session.</p>
+<p class="note" id="stat-note">Stats are anonymous daily counts. No cookies, names or IP addresses are stored.</p>
+</section>
+
+<section id="editor" hidden>
+<div class="heading"><h2 id="ed-title"></h2></div>
+<form id="form" novalidate></form>
+<div class="savebar">
+<span id="save-msg" class="msg" role="status"></span>
+<button type="button" id="revert" class="pill quiet">Restore original</button>
+<a id="view" class="pill quiet" target="_blank" rel="noopener">View page</a>
+<button type="button" id="save" class="join">Save changes <span aria-hidden="true">&rarr;</span></button>
+</div>
 </section>
 </main>
+<footer><p>&copy; University of Michigan AIAA Student Branch</p></footer>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script>
-(function () {
-  var KEY = "AIzaSyCIYSw-jdZAlp0WSoHeGTnAipcsgTI1dLI", PROJECT = "housegames-parampatel";
-  var ALLOWED = ["theparampatel@gmail.com", "parampat@umich.edu"];
-  var $ = function (s) { return document.querySelector(s); };
-  var NAMES = { home: "Home", events: "Events", officers: "About Us (officers)", contact: "Contact Us", subteams: "Committees", history: "History",
-    committees: "Committees", committees_pdc: "Professional Development", committees_outreach: "Outreach", committees_policy: "Public Policy", committees_social: "Social",
-    subteams_pdc: "Professional Development", subteams_outreach: "Outreach", subteams_policy: "Public Policy", subteams_social: "Social" };
-  var days = 7, docs = null, user = null;
-  firebase.initializeApp({ apiKey: KEY, authDomain: "umichaiaa.web.app", projectId: PROJECT });
-  var auth = firebase.auth();
-
-  function msg(t, ok) { var m = $("#login-msg"); m.textContent = t || ""; m.className = "msg " + (ok ? "ok" : "err"); }
-  function showLogin(t) { $("#app").hidden = true; $("#login").hidden = false; msg(t); }
-
-  $("#google").addEventListener("click", function () {
-    msg("");
-    var provider = new firebase.auth.GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
-    auth.signInWithPopup(provider).catch(function (er) {
-      if (er.code === "auth/popup-closed-by-user" || er.code === "auth/cancelled-popup-request") return;
-      msg(er.code === "auth/popup-blocked" ? "Your browser blocked the sign-in window. Allow pop-ups for this site and try again." : "Couldn't sign in with Google. Please try again.");
-    });
-  });
-  $("#logout").addEventListener("click", function () { auth.signOut(); });
-  $("#range").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; days = +b.dataset.d;
-    [].forEach.call($("#range").children, function (x) { x.classList.toggle("on", x === b); }); if (docs) render(); });
-
-  auth.onAuthStateChanged(function (u) {
-    if (!u) { user = null; showLogin(); return; }
-    var email = (u.email || "").toLowerCase();
-    if (ALLOWED.indexOf(email) < 0 || !u.emailVerified) {
-      auth.signOut(); showLogin(email + " isn't on the admin list. Sign in with an approved account."); return;
-    }
-    user = u; start();
-  });
-
-  function load() {
-    return user.getIdToken().then(function (token) {
-      return fetch("https://firestore.googleapis.com/v1/projects/" + PROJECT + "/databases/(default)/documents/aiaa_stats?pageSize=200", { headers: { Authorization: "Bearer " + token } });
-    }).then(function (r) {
-      if (r.status === 403) throw new Error("This account isn't on the admin list yet. Ask the site owner to add " + user.email + ".");
-      if (!r.ok) throw new Error("Stats aren't available right now. Try again in a minute.");
-      return r.json();
-    }).then(function (j) {
-      docs = {}; (j.documents || []).forEach(function (d) {
-        var day = d.name.split("/").pop(), o = {};
-        Object.keys(d.fields || {}).forEach(function (k) { o[k] = +(d.fields[k].integerValue || 0); }); docs[day] = o;
-      }); render();
-    });
-  }
-
-  function dayList(n) {
-    var out = [], now = new Date();
-    for (var i = n - 1; i >= 0; i--) { var d = new Date(now.getTime() - i * 864e5); out.push(d.toLocaleDateString("en-CA", { timeZone: "America/Detroit" })); }
-    return out;
-  }
-  function render() {
-    var list = dayList(days), tot = {}, perDay = list.map(function (d) {
-      var o = docs[d] || {}, pv = 0;
-      Object.keys(o).forEach(function (k) { tot[k] = (tot[k] || 0) + o[k]; if (k.indexOf("pv_") === 0) pv += o[k]; });
-      return pv;
-    });
-    var views = perDay.reduce(function (a, b) { return a + b; }, 0);
-    $("#s-views").textContent = views; $("#s-visits").textContent = tot.visits || 0;
-    $("#s-join").textContent = tot.click_join || 0; $("#s-gal").textContent = tot.click_gallery || 0;
-    // chart
-    var W = 720, H = 190, max = Math.max.apply(null, perDay.concat([1])), bw = W / list.length, svg = "<g class='bars'>";
-    perDay.forEach(function (v, i) { var h = Math.round((v / max) * (H - 36)); svg += "<rect x='" + (i * bw + bw * .15) + "' y='" + (H - 22 - h) + "' width='" + bw * .7 + "' height='" + h + "' rx='3'><title>" + list[i] + ": " + v + "</title></rect>"; });
-    svg += "</g><text class='axis' x='0' y='" + (H - 5) + "'>" + list[0].slice(5) + "</text><text class='axis' x='" + W + "' y='" + (H - 5) + "' text-anchor='end'>" + list[list.length - 1].slice(5) + "</text><text class='axis' x='0' y='12'>peak " + max + "</text>";
-    $("#chart").setAttribute("viewBox", "0 0 " + W + " " + H); $("#chart").setAttribute("preserveAspectRatio", "none"); $("#chart").innerHTML = svg;
-    // pages
-    var rows = Object.keys(tot).filter(function (k) { return k.indexOf("pv_") === 0; }).map(function (k) { return [k.slice(3), tot[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
-    $("#pages").innerHTML = rows.length ? rows.map(function (r) { return "<tr><td>" + (NAMES[r[0]] || r[0]) + "</td><td class='n'>" + r[1] + "</td></tr>"; }).join("") : "<tr><td>No visits recorded yet.</td></tr>";
-    var m = tot.dev_mobile || 0, c = tot.dev_desktop || 0, t = m + c || 1;
-    $("#devices").innerHTML = [["Phone", m], ["Computer", c]].map(function (r) { return "<tr><td>" + r[0] + "</td><td class='n'>" + Math.round(r[1] / t * 100) + "%</td></tr><tr><td colspan='2'><div class='pct'><i style='width:" + (r[1] / t * 100) + "%'></i></div></td></tr>"; }).join("");
-  }
-
-  function start() {
-    $("#login").hidden = true; $("#app").hidden = false; $("#who").textContent = user.email;
-    load().catch(function (er) { $("#stat-note").textContent = er.message; $("#stat-note").style.color = "#b42318"; });
-  }
-})();
-</script>
+<script src="/assets/content-lib.js?v={{ build.stamp }}"></script>
+<script src="/assets/admin.js?v={{ build.stamp }}"></script>
 </body>
 </html>

@@ -23,6 +23,12 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().size() <= 4;
       allow delete: if false;
     }
+    // Website text and photos edited from /admin. Anyone can read (it is the public site); only admins write.
+    match /aiaa_content/{doc} {
+      allow read: if true;
+      allow create, update: if isAdmin() && request.resource.data.keys().hasOnly(['json', 'data', 'updatedAt']);
+      allow delete: if isAdmin();
+    }
     match /{document=**} { allow read, write: if false; }
   }
 }

@@ -6,6 +6,20 @@ const seed = require("../_data/seed.json");
 
 let cache;
 
+// Small HTML to plain-text markup: paragraphs, **bold** and [label](link).
+function toMarkup(html) {
+  const ent = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#x27;": "'", "&#39;": "'", "&nbsp;": " " };
+  return String(html || "")
+    .replace(/<a [^>]*href="([^"]*)"[^>]*>(.*?)<\/a>/gs, "[$2]($1)")
+    .replace(/<\/?(strong|b)>/g, "**")
+    .replace(/<br\s*\/?>/g, "\n")
+    .replace(/<\/p>/g, "\n\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&(amp|lt|gt|quot|#x27|#39|nbsp);/g, (m) => ent[m])
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 function sanityConfig() {
   const file = path.join(__dirname, "../../sanity.config.json");
   let cfg = {};
@@ -84,6 +98,9 @@ module.exports = async function load() {
   } else {
     console.log("[content] no Sanity project configured, using seed content");
   }
+  // Snapshot of the text before tokens are filled in: the starting point for the /admin editor.
+  const rawJoin = (data.home && data.home.joinTextHtml) || "";
+  const rawContact = (data.contact && data.contact.bodyHtml) || "";
   // VP of Membership as a variable: the live officer name, shown as "Name (VP of Membership)".
   // Use the token {{VP_MEMBERSHIP}} in any text field (contact page, home join box).
   const vp = ((data.about && data.about.officers) || []).find((o) => /vp of membership/i.test(o.role || ""));
@@ -103,6 +120,21 @@ module.exports = async function load() {
       t.chair = o.name;
     }
   }
+  const pick = (o, keys) => keys.reduce((r, k) => ((r[k] = (o && o[k]) || ""), r), {});
+  const about = data.about || {};
+  data.editable = {
+    site: pick(data.site, ["email", "joinLink"]),
+    home: { ...pick(data.home, ["heroTagline", "joinHeading", "joinSubheading"]), joinText: toMarkup(rawJoin) },
+    about: {
+      officers: (about.officers || []).map((o) => pick(o, ["photo", "name", "role", "email", "year", "major", "minor", "bio"])),
+      ...pick(about, ["spotlightName", "spotlightDate"]),
+      spotlightText: [].concat(about.spotlightText || []).join("\n"),
+      spotlightPhoto: "",
+    },
+    contact: { heading: (data.contact && data.contact.heading) || "", body: toMarkup(rawContact) },
+    events: pick(data.events, ["socialHeading", "calendarHeading", "calendarEmail", "sheetUrl"]),
+    committees: data.subteams.teams.reduce((r, t) => ((r[t.id] = pick(t, ["name", "body", "officerRole", "chair", "email"])), r), {}),
+  };
   data.build = { stamp: Date.now().toString(36), year: new Date().getFullYear() };
   cache = data;
   return data;

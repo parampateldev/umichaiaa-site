@@ -37,13 +37,8 @@
   ],
   "redirects": [
    {
-    "source": "/subteams.html",
-    "destination": "/committees.html",
-    "type": 301
-   },
-   {
-    "source": "/subteams",
-    "destination": "/committees.html",
+    "source": "/subteams{,.html}",
+    "destination": "/committees",
     "type": 301
    },
    {
@@ -51,7 +46,8 @@
     "destination": "/committees/:page",
     "type": 301
    }
-  ]
+  ],
+  "cleanUrls": true
  },
  "firestore": {
   "rules": "firestore.rules"

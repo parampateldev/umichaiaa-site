@@ -73,6 +73,7 @@ export const aboutPage = defineType({
           photo("photo", "Photo", "A portrait works best (taller than wide)."),
           defineField({ name: "name", title: "Name", type: "string", validation: (r) => r.required() }),
           defineField({ name: "role", title: "Position", type: "string", description: "For example: President" }),
+          defineField({ name: "email", title: "Email (optional)", type: "string", description: "Committee chairs: this shows on their committee page. Keep the Position as Professional Development Chair, Outreach Chair, Public Policy Chair or Social Chair.", validation: (r) => r.email() }),
           defineField({ name: "year", title: "Grade", type: "string", description: "For example: Senior" }),
           defineField({ name: "major", title: "Major", type: "string", description: "For example: Aerospace Engineering" }),
           defineField({ name: "minor", title: "Minor (optional)", type: "string", description: "Leave empty if none. Separate two minors with &." }),

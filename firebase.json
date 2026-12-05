@@ -34,6 +34,23 @@
      }
     ]
    }
+  ],
+  "redirects": [
+   {
+    "source": "/subteams.html",
+    "destination": "/committees.html",
+    "type": 301
+   },
+   {
+    "source": "/subteams",
+    "destination": "/committees.html",
+    "type": 301
+   },
+   {
+    "source": "/subteams/:page",
+    "destination": "/committees/:page",
+    "type": 301
+   }
   ]
  },
  "firestore": {

@@ -1,6 +1,6 @@
 ---
 layout: layout.njk
-permalink: /subteams.html
+permalink: /committees.html
 title: "Michigan AIAA: Committees"
 pageKey: subteams
 css: /assets-contact/contact.css
@@ -19,7 +19,7 @@ eleventyComputed:
 <p class="team-intro">{{ subteams.intro }}</p>
 <div class="team-grid">
 {% for t in subteams.teams %}
-<a class="team-card" href="/subteams/{{ t.id }}.html">
+<a class="team-card" href="/committees/{{ t.id }}.html">
 <img src="{{ t.photo }}" alt="{{ t.photoAlt }}" loading="lazy">
 <span class="team-card-body"><h3>{{ t.name }}</h3><span class="more">Learn more &rarr;</span></span>
 </a>

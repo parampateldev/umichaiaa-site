@@ -11,6 +11,7 @@ service cloud.firestore {
     function metrics() {
       return ['pv_home', 'pv_events', 'pv_officers', 'pv_contact', 'pv_subteams', 'pv_history',
               'pv_subteams_pdc', 'pv_subteams_outreach', 'pv_subteams_policy', 'pv_subteams_social',
+              'pv_committees', 'pv_committees_pdc', 'pv_committees_outreach', 'pv_committees_policy', 'pv_committees_social',
               'dev_mobile', 'dev_desktop', 'click_join', 'click_gallery', 'visits'];
     }
     match /aiaa_stats/{day} {

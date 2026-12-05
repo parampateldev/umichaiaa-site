@@ -66,7 +66,7 @@ module.exports = async function load() {
         },
         about: about && {
           heroImage: img(about.heroImage, 2400), introHtml: blocks(about.intro, "h4"), officersHeading: about.officersHeading,
-          officers: (about.officers || []).map((o) => ({ photo: img(o.photo, 600), name: o.name, role: o.role, year: o.year, major: o.major, minor: o.minor, bio: o.bio })),
+          officers: (about.officers || []).map((o) => ({ photo: img(o.photo, 600), name: o.name, role: o.role, email: o.email, year: o.year, major: o.major, minor: o.minor, bio: o.bio })),
           spotlightHeading: about.spotlightHeading, spotlightName: about.spotlightName, spotlightDate: about.spotlightDate,
           spotlightText: lines(about.spotlightText), spotlightImage: img(about.spotlightImage, 800),
         },
@@ -91,6 +91,18 @@ module.exports = async function load() {
   const fill = (v) => (typeof v === "string" ? v.replace(/\{\{VP_MEMBERSHIP\}\}/g, vpText) : v);
   if (data.contact) data.contact.bodyHtml = fill(data.contact.bodyHtml);
   if (data.home) data.home.joinTextHtml = fill(data.home.joinTextHtml);
+  // Committee contacts come from the officers list (matched by Position), so they are editable in the Studio.
+  // subteams.json holds the fallback pair, used only if no officer has that Position.
+  const officers = (data.about && data.about.officers) || [];
+  data.subteams = JSON.parse(JSON.stringify(require("./subteams.json")));
+  for (const t of data.subteams.teams) {
+    const o = officers.find((x) => (x.role || "").trim().toLowerCase() === t.officerRole.toLowerCase());
+    if (o && o.name) {
+      // never pair a new chair's name with the previous chair's address
+      t.email = (o.email || "").trim() || (o.name === t.chair ? t.email : (data.site && data.site.email));
+      t.chair = o.name;
+    }
+  }
   data.build = { stamp: Date.now().toString(36), year: new Date().getFullYear() };
   cache = data;
   return data;

@@ -45,7 +45,9 @@
       msg(er.code === "auth/popup-blocked" ? "Your browser blocked the sign-in window. Allow pop-ups for this site and try again." : "Couldn't sign in with Google. Please try again.");
     });
   });
-  $("#logout").addEventListener("click", function () { dirty = false; auth.signOut(); });
+  $("#logout").addEventListener("click", function () {
+    (dirty ? ask("Unsaved changes", "Sign out without saving your changes?", "Sign out", true) : Promise.resolve(true)).then(function (yes) { if (yes) { dirty = false; auth.signOut(); } });
+  });
 
   function checkAccess() {
     var email = user.email.toLowerCase();
@@ -145,6 +147,24 @@
     return { where: places.join(", ") || "Website", summary: lines.join("\n") };
   }
 
+  // ---------- on-page dialogs (instead of the browser's own pop-ups) ----------
+  function dialog(title, text, yes, no, danger) {
+    return new Promise(function (done) {
+      var okBtn = el("button", { type: "button", "class": danger ? "pill solid-danger" : "pill", text: yes });
+      var noBtn = no ? el("button", { type: "button", "class": "pill quiet", text: no }) : null;
+      var box = el("dialog", { "class": "modal", "aria-labelledby": "modal-title" }, [el("h3", { id: "modal-title", text: title }), el("p", { text: text }), el("div", { "class": "modal-actions" }, [noBtn, okBtn])]);
+      function close(v) { box.close(); box.remove(); done(v); }
+      okBtn.addEventListener("click", function () { close(true); });
+      if (noBtn) noBtn.addEventListener("click", function () { close(false); });
+      box.addEventListener("cancel", function (e) { e.preventDefault(); close(false); });
+      box.addEventListener("click", function (e) { if (e.target === box) close(false); });
+      document.body.appendChild(box); box.showModal();
+      (danger && noBtn ? noBtn : okBtn).focus();
+    });
+  }
+  function ask(title, text, yes, danger) { return dialog(title, text, yes, "Cancel", danger); }
+  function tell(title, text) { return dialog(title, text, "OK"); }
+
   // ---------- editor ----------
   function say(t, bad) { var m = $("#save-msg"); m.textContent = t || ""; m.className = "msg " + (bad ? "err" : "ok"); }
   function changed() { dirty = true; say(""); }
@@ -192,7 +212,7 @@
         fields.addEventListener("input", function () { title.textContent = it[f.name] || "New item"; });
         var d = el("details", { "class": "item" }, [el("summary", {}, [thumb, title, f.sub ? el("span", { text: it[f.sub] || "" }) : null]), fields,
           el("div", { "class": "row-actions" }, [button("Move up", function () { move(i - 1); }), button("Move down", function () { move(i + 1); }),
-            button("Remove", function () { if (window.confirm("Remove " + (it[f.name] || "this item") + "?")) { items.splice(i, 1); changed(); redraw(); } }, "pill danger")])]);
+            button("Remove", function () { ask("Remove item", "Remove " + (it[f.name] || "this item") + "? It leaves the site once you press Save changes.", "Remove", true).then(function (yes) { if (yes) { items.splice(i, 1); changed(); redraw(); } }); }, "pill danger")])]);
         if (i === openIndex) d.open = true;
         wrap.appendChild(d);
       });
@@ -258,11 +278,17 @@
   }
   $("#save").addEventListener("click", function () {
     var problem = check(); if (problem) return say(problem, true);
-    change(apply, "Saved. It's live on the site now.").catch(function () {});
+    A.readRaw().then(function (raw) {
+      var before = JSON.parse(raw), d = describe(before, apply(copy(before)));
+      if (!d.summary) return say("Nothing to change.");
+      return ask("Publish changes", d.summary, "Publish").then(function (yes) { if (yes) return change(apply, "Saved. It's live on the site now."); });
+    }).catch(function (e) { say(e.message, true); });
   });
   $("#revert").addEventListener("click", function () {
-    if (!window.confirm("Undo all edits made on this tab and go back to the original content? You can bring them back from the change log.")) return;
-    change(function (latest) { draft = copy(base); return apply(latest); }, "Original content restored.").then(function () { draft = A.merge(base, edits); build(); }).catch(function () {});
+    ask("Restore original", "Undo all edits made on this tab and go back to the original content? You can bring them back from the change log.", "Restore", true).then(function (yes) {
+      if (!yes) return;
+      return change(function (latest) { draft = copy(base); return apply(latest); }, "Original content restored.").then(function () { draft = A.merge(base, edits); build(); });
+    }).catch(function () {});
   });
   $("#form").addEventListener("submit", function (e) { e.preventDefault(); });
   window.addEventListener("beforeunload", function (e) { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
@@ -275,25 +301,27 @@
       base = r[0]; var rows = r[1].filter(function (x) { return x.document; }).map(function (x) { return plain(x.document); });
       box.textContent = "";
       box.appendChild(el("p", { "class": "note center", text: "The newest 100 changes made on this page. Edits made in Sanity are not listed." }));
-      if (owner) box.appendChild(el("div", { "class": "center" }, [button("Reset whole site to original", function () { restore(function () { return {}; }, "Reset the whole site to its original content?"); }, "pill danger")]));
+      if (owner) box.appendChild(el("div", { "class": "center" }, [button("Reset whole site to original", function () { restore(function () { return {}; }, "Reset the whole site to its original content? You can bring edits back from the change log.", "Reset whole site", "Reset site"); }, "pill danger")]));
       if (!rows.length) box.appendChild(el("p", { "class": "center", text: "No changes recorded yet." }));
       rows.forEach(function (h) {
         var access = h.where === "Admin access";
         var who = el("div", { "class": "who" }, [el("b", { text: (h.name || h.email || "?").charAt(0).toUpperCase() }), el("div", {}, [el("strong", { text: h.name || "(no name)" }), el("span", { text: h.email })]), el("time", { text: when(h.at) })]);
         var actions = access ? null : el("div", { "class": "row-actions" }, [
-          button("Undo this change", function () { restore(function (now) { var was = JSON.parse(h.before), is = JSON.parse(h.after); Object.keys(Object.assign({}, was, is)).forEach(function (s) { if (same(was[s], is[s])) return; var keys = Object.assign({}, was[s], is[s]); now[s] = now[s] || {}; Object.keys(keys).forEach(function (k) { if (same((was[s] || {})[k], (is[s] || {})[k])) return; if (was[s] && k in was[s]) now[s][k] = was[s][k]; else delete now[s][k]; }); }); return prune(now); }, "Undo this change? Later changes to other items are kept."); }),
-          button("Restore site to this version", function () { restore(function () { return JSON.parse(h.after); }, "Put the whole site back to how it was right after this change?"); })]);
+          button("Undo this change", function () { restore(function (now) { var was = JSON.parse(h.before), is = JSON.parse(h.after); Object.keys(Object.assign({}, was, is)).forEach(function (s) { if (same(was[s], is[s])) return; var keys = Object.assign({}, was[s], is[s]); now[s] = now[s] || {}; Object.keys(keys).forEach(function (k) { if (same((was[s] || {})[k], (is[s] || {})[k])) return; if (was[s] && k in was[s]) now[s][k] = was[s][k]; else delete now[s][k]; }); }); return prune(now); }, "Undo this change? Later changes to other items are kept.", "Undo change", "Undo"); }),
+          button("Restore site to this version", function () { restore(function () { return JSON.parse(h.after); }, "Put the whole site back to how it was right after this change?", "Restore version", "Restore"); })]);
         box.appendChild(el("article", { "class": "card entry" }, [who, el("p", { "class": "badge", text: h.where }), el("ul", {}, h.summary.split("\n").map(function (l) { return el("li", { text: l }); })), actions]));
       });
     }).catch(function (e) { box.textContent = e.message || "Couldn't load the change log."; });
   }
-  function restore(make, question) {
-    if (!window.confirm(question)) return;
-    A.readRaw().then(function (raw) {
-      var before = JSON.parse(raw), next = make(copy(before)), d = describe(before, next);
-      if (!d.summary) { window.alert("The site already matches that, so there is nothing to change."); return; }
-      return saveSite(raw, next, d.where, "Rollback\n" + d.summary).then(loadLog);
-    }).catch(function (e) { window.alert(e.message); });
+  function restore(make, question, title, yesText) {
+    ask(title || "Confirm change", question, yesText || "Confirm", true).then(function (yes) {
+      if (!yes) return;
+      return A.readRaw().then(function (raw) {
+        var before = JSON.parse(raw), next = make(copy(before)), d = describe(before, next);
+        if (!d.summary) return tell("Nothing to change", "The site already matches that version.");
+        return saveSite(raw, next, d.where, "Rollback\n" + d.summary).then(loadLog);
+      });
+    }).catch(function (e) { tell("That didn't work", e.message); });
   }
 
   // ---------- access ----------
@@ -319,7 +347,7 @@
         return el("div", { "class": "person" }, [el("b", { text: (p.name || p.id).charAt(0).toUpperCase() }),
           el("div", {}, [el("strong", { text: p.name || p.id }), el("span", { text: [p.name ? p.id : "", p.note, p.seen ? "Last signed in " + when(p.seen) : ""].filter(Boolean).join(" \u00b7 ") })]),
           el("em", { "class": p.role === "Owner" ? "tag owner" : "tag", text: p.role }),
-          owner && p.role !== "Owner" ? button("Remove", function () { if (window.confirm("Remove access for " + p.id + "?")) setAccess(p.id, false).catch(function (er) { window.alert(er.message); }); }, "pill danger") : null]);
+          owner && p.role !== "Owner" ? button("Remove", function () { ask("Remove access", "Remove admin access for " + p.id + "?", "Remove", true).then(function (yes) { if (yes) return setAccess(p.id, false); }).catch(function (er) { tell("That didn't work", er.message); }); }, "pill danger") : null]);
       }))));
     }).catch(function (e) { box.textContent = e.message || "Couldn't load the list."; });
   }
@@ -413,7 +441,7 @@
   }
   $("#tabs").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b || b.dataset.tab === tab) return;
-    if (dirty && !window.confirm("Leave without saving your changes?")) return;
-    open(b.dataset.tab);
+    if (!dirty) return open(b.dataset.tab);
+    ask("Unsaved changes", "Leave this tab without saving your changes?", "Leave without saving", true).then(function (yes) { if (yes) open(b.dataset.tab); });
   });
 })();

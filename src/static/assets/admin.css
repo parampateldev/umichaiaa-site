@@ -92,3 +92,9 @@ details.item .fields,details.item .row-actions{padding:6px 16px 16px}
 .entry ul{margin:10px 0 14px;padding-left:20px;overflow-wrap:anywhere}.entry .row-actions{padding:0}
 .addrow{display:flex;gap:10px;flex-wrap:wrap}.addrow input{flex:1 1 220px;width:auto}
 @media(max-width:860px){.three{grid-template-columns:1fr}}
+dialog.modal{border:0;border-radius:18px;padding:26px;width:min(480px,calc(100% - 32px));color:var(--ink);box-shadow:0 24px 70px #00122688;border-top:6px solid var(--maize)}
+dialog.modal::backdrop{background:#00183099;backdrop-filter:blur(3px)}
+dialog.modal h3{text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px}
+dialog.modal p{margin:0 0 22px;white-space:pre-line;overflow-wrap:anywhere;max-height:45vh;overflow:auto}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.pill.solid-danger{background:#b42318;border-color:#b42318}.pill.solid-danger:hover{border-color:var(--maize)}

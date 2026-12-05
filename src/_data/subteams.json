@@ -10,7 +10,8 @@
       "banner": "/assets/photos/b_pdc.jpg",
       "photo": "/assets/photos/t_awards.jpg",
       "photoAlt": "Industry guests and students at an AIAA event",
-      "email": "baglieri@umich.edu"
+      "email": "baglieri@umich.edu",
+      "chair": "Bella Baglier"
     },
     {
       "id": "outreach",
@@ -20,7 +21,8 @@
       "banner": "/assets/photos/b_outreach.jpg",
       "photo": "/assets/photos/t_pair.jpg",
       "photoAlt": "Two members at Aerospace Day",
-      "email": "alinkenh@umich.edu"
+      "email": "alinkenh@umich.edu",
+      "chair": "Andrew Linkenhoker"
     },
     {
       "id": "policy",
@@ -30,7 +32,8 @@
       "banner": "/assets/photos/b_policy.jpg",
       "photo": "/assets/photos/t_talk.jpg",
       "photoAlt": "A speaker presenting at an AIAA event",
-      "email": "vikrampr@umich.edu"
+      "email": "vikrampr@umich.edu",
+      "chair": "Vikram Pradeep"
     },
     {
       "id": "social",
@@ -40,7 +43,8 @@
       "banner": "/assets/photos/b_social.jpg",
       "photo": "/assets/photos/t_ice.jpg",
       "photoAlt": "Members skating together",
-      "email": "kitchan@umich.edu"
+      "email": "kitchan@umich.edu",
+      "chair": "Kit Man Chan"
     }
   ],
   "banner": "/assets/photos/b_subteams.jpg"
